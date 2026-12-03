@@ -3,8 +3,8 @@
   "name": "admin-blueprint",
   "version": "1.0",
   "label": "Admin roles",
-  "author": "West Midlands Fire Service",
-  "organisation": "West Midlands Fire Service",
+  "author": "Tymly",
+  "organisation": "Tymly",
   "description": "Roles used to test who can run the Solr reindex",
   "categories": []
 }

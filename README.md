@@ -63,7 +63,7 @@ These are in `lib/components/state-resources/search/relevance.js`. They need the
 
 | Parameter | Value | What it does |
 | --- | --- | --- |
-| `qf` | `title^2 searchText searchPrefix^0.5 searchShingle^0.5 searchKeys^3` | Fields searched. A word in the title counts twice. Partial and joined-up words count half. `searchKeys` holds codes kept whole (UPRNs, masking numbers, postcodes from `additionalTerms`): only a code typed in full matches, and then it counts strongly. Pieces of a code never match. |
+| `qf` | `title^2 searchText searchPrefix^0.5 searchShingle^0.5 searchKeys^3` | Fields searched. A word in the title counts twice. Partial and joined-up words count half. `searchKeys` holds codes kept whole (e.g. UPRNs, reference numbers, postcodes from `additionalTerms`): only a code typed in full matches, and then it counts strongly. Pieces of a code never match. |
 | `pf` | `title^3 description^2` | Extra score when the words appear together, in order, in the title or description. |
 | `mm` | `2<-1 5<75%` | How many words must match: 1 or 2 words, all of them; 3 to 5 words, all but one; more than 5, 75%. One wrong or extra word no longer means no results. |
 | `bq` | `docId:"<search text>"^10` | The record whose docId is exactly the search text comes first. Boost patterns add more (see below). |

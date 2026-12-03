@@ -47,7 +47,7 @@ describe('tymly_fullReindex_1_0 access restrictions', function () {
     const allowedUsers = [
       { userId: 'solr-admin', reason: 'has tymly_solrAdmin' },
       { userId: 'ops-lead', reason: 'has a role that inherits tymly_solrAdmin' },
-      { userId: 'super-admin', reason: 'has a role granted every state machine (like wmfs_wmfsAdmin)' }
+      { userId: 'super-admin', reason: 'has a role granted every state machine (like an organisation-wide admin role)' }
     ]
 
     const disallowedUsers = [

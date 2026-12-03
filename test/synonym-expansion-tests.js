@@ -6,7 +6,7 @@ const expect = require('chai').expect
 const buildSolrQuery = require('../lib/components/state-resources/search/build-solr-query')
 const { loadRelevanceSettings } = require('../lib/components/state-resources/search/relevance')
 
-const GROUPS = [['saw', 'safe and well'], ['fsc', 'fire safety concern'], ['rd', 'road']]
+const GROUPS = [['dt', 'design and technology'], ['pe', 'physical education'], ['rd', 'road']]
 
 function q (query, groups = GROUPS) {
   return buildSolrQuery.textQuery(query, loadRelevanceSettings(), groups).q
@@ -14,18 +14,18 @@ function q (query, groups = GROUPS) {
 
 describe('synonym phrases are searched both ways', () => {
   it('the short form and the phrase give the same query', () => {
-    expect(q('saw visit')).to.eql('(saw OR "safe and well") visit')
-    expect(q('safe and well visit')).to.eql('(saw OR "safe and well") visit')
+    expect(q('dt lesson')).to.eql('(dt OR "design and technology") lesson')
+    expect(q('design and technology lesson')).to.eql('(dt OR "design and technology") lesson')
   })
 
   it('ignores case and punctuation round the words', () => {
-    expect(q('Safe And Well, Smith')).to.eql('(saw OR "safe and well") Smith')
-    expect(q('SAW')).to.eql('(saw OR "safe and well")')
+    expect(q('Design And Technology, Smith')).to.eql('(dt OR "design and technology") Smith')
+    expect(q('DT')).to.eql('(dt OR "design and technology")')
   })
 
   it('works anywhere in the search, and for several groups', () => {
-    expect(q('smith fsc saw')).to.eql('smith (fsc OR "fire safety concern") (saw OR "safe and well")')
-    expect(q('fire safety concern 12 high street')).to.eql('(fsc OR "fire safety concern") 12 high street')
+    expect(q('smith pe dt')).to.eql('smith (pe OR "physical education") (dt OR "design and technology")')
+    expect(q('physical education 12 high street')).to.eql('(pe OR "physical education") 12 high street')
   })
 
   it('leaves single-word groups to Solr\'s own synonym list', () => {
@@ -33,15 +33,15 @@ describe('synonym phrases are searched both ways', () => {
   })
 
   it('never matches inside a reference', () => {
-    expect(q('SAW12/2024')).to.eql('"SAW12/2024"')
+    expect(q('DT12/2024')).to.eql('"DT12/2024"')
   })
 
   it('only matches the whole phrase', () => {
-    expect(q('safe and sound')).to.eql('safe sound')
-    expect(q('well safe')).to.eql('well safe')
+    expect(q('design and build')).to.eql('design build')
+    expect(q('technology design')).to.eql('technology design')
   })
 
   it('no groups: unchanged', () => {
-    expect(q('safe and well', [])).to.eql('safe well')
+    expect(q('design and technology', [])).to.eql('design technology')
   })
 })

@@ -28,9 +28,9 @@ describe('search synonyms from blueprints', () => {
     it('gathers the groups from every blueprint, lower-cased and trimmed', () => {
       const { groups, problems } = collectSynonymGroups({
         gazetteer_addressAbbreviations: { synonyms: [['St', 'Street'], ['rd', ' road ']] },
-        safeAndWell_safeAndWell: { synonyms: [['saw', 'Safe and Well']] }
+        school_subjects: { synonyms: [['DT', 'Design and Technology']] }
       })
-      expect(groups).to.eql([['st', 'street'], ['rd', 'road'], ['saw', 'safe and well']])
+      expect(groups).to.eql([['st', 'street'], ['rd', 'road'], ['dt', 'design and technology']])
       expect(problems).to.eql([])
     })
 
@@ -67,7 +67,7 @@ describe('search synonyms from blueprints', () => {
   })
 
   describe('planSynonymChanges', () => {
-    const groups = [['rd', 'road'], ['saw', 'safe and well']]
+    const groups = [['rd', 'road'], ['dt', 'design and technology']]
 
     it('an empty list: sets every term', () => {
       const plan = planSynonymChanges({}, groups)
@@ -81,10 +81,10 @@ describe('search synonyms from blueprints', () => {
     })
 
     it('a term no blueprint has any more is removed', () => {
-      const current = { ...synonymMap(groups), fsc: ['fire safety concern'] }
+      const current = { ...synonymMap(groups), pe: ['physical education'] }
       const plan = planSynonymChanges(current, groups)
       expect(plan.put).to.eql({})
-      expect(plan.remove).to.eql(['fsc'])
+      expect(plan.remove).to.eql(['pe'])
     })
 
     it('a term that gained a synonym is set again', () => {
@@ -104,7 +104,7 @@ describe('search synonyms from blueprints', () => {
     it('replaces the old map that left out the term itself', () => {
       const old = { rd: ['road'], road: ['rd'] }
       const plan = planSynonymChanges(old, groups)
-      expect(plan.put).to.have.keys('rd', 'road', 'saw', 'safe and well')
+      expect(plan.put).to.have.keys('rd', 'road', 'dt', 'design and technology')
       expect(plan.put.road).to.eql(['rd', 'road'])
       expect(plan.remove).to.eql([])
     })
