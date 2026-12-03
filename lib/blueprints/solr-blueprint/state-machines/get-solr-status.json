@@ -1,0 +1,21 @@
+{
+  "Comment": "Show the Solr schema version, index size, synonyms and last import (read-only).",
+  "version": "1.0",
+  "StartAt": "GetStatus",
+  "States": {
+    "GetStatus": {
+      "Type": "Task",
+      "Resource": "module:getSolrStatus",
+      "InputPath": "$",
+      "End": true
+    }
+  },
+  "restrictions": [
+    {
+      "roleId": "tymly_solrAdmin",
+      "allows": [
+        "*"
+      ]
+    }
+  ]
+}

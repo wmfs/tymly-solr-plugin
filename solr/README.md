@@ -27,7 +27,20 @@ Searching only uses these fields once the search state resource queries them. Ap
 
 ## Applying to a Solr core
 
-`--url` is the Solr base URL, ending in `/solr`. Run from the plugin folder.
+**From Tymly (UAT and production):** state machines do everything the scripts do, so no one needs to run a script on a server. Only `tymly_solrAdmin` can run them. Each one logs its result and returns it as the execution's output, to copy to the release ticket.
+
+| State machine | Input | What it does |
+|---|---|---|
+| `tymly_applySolrSchema_1_0` | `{ "apply": true }` | Lists the changes, like the dry run below. With `apply: true` it makes them and records the schema version. Then run a full reindex |
+| `tymly_checkSolrAnalysis_1_0` | | Read-only: runs `check-analysis.js`'s checks |
+| `tymly_syncSolrSynonyms_1_0` | | The boot synonym sync, without a restart (see "Search synonyms") |
+| `tymly_getSolrStatus_1_0` | | Read-only: schema version and missing search fields, documents and index size, synonym count, last import |
+| `tymly_removeSolrSearchFields_1_0` | `{ "confirm": true }` | Rollback only: removes the search copy fields, fields and field types, and clears the schema version. A dry run without `confirm`. Never removes base fields |
+| `tymly_fullReindex_1_0` | | Full reindex (unchanged) |
+
+They use the core Tymly uses (`SOLR_CORE`, default `tymly`), and need Tymly to reach Solr's `/schema`, `/config`, `/analysis/field`, `/dataimport` and `/admin/cores` endpoints.
+
+**From a terminal (local, dev, alpha):** `--url` is the Solr base URL, ending in `/solr`. Run from the plugin folder.
 
 ```bash
 # 1. See what would change (changes nothing)
@@ -42,10 +55,10 @@ node solr/check-analysis.js --url http://<solr host>:8983/solr
 
 Option: `--core <name>` (default `tymly`).
 
-Then:
+Then, whichever way you applied it:
 
 4. **Run a full reindex** (`clean=true`), e.g. the Solr full reindex state machine. Copy fields only fill the new fields when documents are re-added.
-5. **Note the index size and how long the full import took**, from the Solr admin UI (Core Admin, then Dataimport). Partial words and joined words make the index bigger, so compare with before.
+5. **Note the index size and how long the full import took**, from `tymly_getSolrStatus_1_0` or the Solr admin UI (Core Admin, then Dataimport). Partial words and joined words make the index bigger, so compare with before.
 
 On a live system, do steps 2 to 4 at a quiet time. Search keeps working throughout, and the new fields are empty until the reindex finishes.
 
@@ -53,23 +66,23 @@ On a live system, do steps 2 to 4 at a quiet time. Search keeps working througho
 
 The schema is only ever changed from the files in `solr/schema`, so their git history is the record of every change. Don't change fields, field types or copy fields by hand in the Solr admin UI: the next dry run would show the difference and `--apply` would undo it.
 
-**Which version each environment has:** `--apply` saves the version of the schema files in Solr, as config user properties:
+**Which version each environment has:** applying (`tymly_applySolrSchema_1_0` or `--apply`) saves the version of the schema files in Solr, as config user properties:
 - `tymly.schemaHash`: a short fingerprint of `solr/schema`;
 - `tymly.schemaAppliedAt`: when it was applied;
-- `tymly.schemaSource`: the git commit it came from.
+- `tymly.schemaSource`: where it came from: the git commit for the scripts, or the plugin version and user for the state machine.
 
-Both scripts print it, and say whether it matches the files you're running them from. To read it without the scripts: `GET <solr>/<core>/config/overlay`, under `userProps`.
+`tymly_getSolrStatus_1_0` and both scripts show it, and say whether it matches the plugin's schema files. To read it directly: `GET <solr>/<core>/config/overlay`, under `userProps`.
 
 **Tymly checks it on boot too.** The `searchSynonyms` service logs a warning if Solr is missing the search fields (the schema was never applied: text searches then only match titles, and searches for codes in additional terms, such as UPRNs and postcodes, find nothing), or if Solr's recorded version isn't the one in this plugin. Check the boot log after each release.
 
 **For each release that changes the schema**, save on the release ticket:
-1. the dry run output before applying, which shows what will change and any drift since last time;
-2. the `--apply` output;
-3. the `check-analysis.js` output, which should start with "This matches the schema files here";
-4. the full reindex's document count, index size and time.
+1. the dry run output before applying (`tymly_applySolrSchema_1_0` without `apply`, or the script without `--apply`), which shows what will change and any drift since last time;
+2. the apply output;
+3. the analysis check output (`tymly_checkSolrAnalysis_1_0` or `check-analysis.js`): every check passes and the version matches;
+4. the full reindex's document count, index size and time, from `tymly_getSolrStatus_1_0`.
 
 
-**Undoing it:** the change only adds things, so it can simply be left in place. To remove it, delete the copy fields, then the fields, then the field types through the Schema API (`delete-copy-field`, `delete-field`, `delete-field-type`).
+**Undoing it:** the change only adds things, so it can simply be left in place. To remove it, run `tymly_removeSolrSearchFields_1_0` with `confirm: true`, which deletes the copy fields, then the fields, then the field types through the Schema API, then run a full reindex.
 
 ## Search synonyms
 
@@ -85,7 +98,7 @@ Synonyms come from blueprints, so each one lives with the process it belongs to.
 }
 ```
 
-On boot, the `searchSynonyms` service puts the synonyms of every loaded blueprint into Solr's managed synonym list (`tymly_search`), removes any that no loaded blueprint has, and reloads the core if anything changed. No reindex is needed, as synonyms are only used when searching `searchText`. It runs in the background and never stops Tymly booting: if Solr can't be reached, or the schema hasn't been applied yet, it logs a warning. After applying the schema to a new core, restart Tymly to fill the list.
+On boot, the `searchSynonyms` service puts the synonyms of every loaded blueprint into Solr's managed synonym list (`tymly_search`), removes any that no loaded blueprint has, and reloads the core if anything changed. No reindex is needed, as synonyms are only used when searching `searchText`. It runs in the background and never stops Tymly booting: if Solr can't be reached, or the schema hasn't been applied yet, it logs a warning. After applying the schema to a new core, run `tymly_syncSolrSynonyms_1_0` (or restart Tymly) to fill the list.
 
 Each term is mapped to its whole group, itself included (`street` -> `[st, street]`). Solr replaces a searched word with what it maps to, so without itself in the list a search for `street` would only look for `st`. A term that loses a synonym is deleted and set again, because setting a term only adds to its list.
 

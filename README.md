@@ -16,7 +16,7 @@ On tymly startup, this plugin searches the loaded blueprints for models that hav
 See the test blueprint in /test/fixtures/school-blueprint for an example of how to do this.
 
 ## <a name="schema"></a>Solr schema
-The Solr schema fields and search field types that Tymly relies on are kept in [`solr/`](solr/README.md), with a script to apply them to each environment. Search synonyms come from blueprints' `search-synonyms` directories and are synced to Solr on boot (see [`solr/README.md`](solr/README.md#search-synonyms)).
+The Solr schema fields and search field types that Tymly relies on are kept in [`solr/`](solr/README.md), with state machines and scripts to apply and check them in each environment. Search synonyms come from blueprints' `search-synonyms` directories and are synced to Solr on boot (see [`solr/README.md`](solr/README.md#search-synonyms)).
 
 ## <a name="install"></a>Install
 ```bash
@@ -33,6 +33,10 @@ Set `config.solr` (`host`, `port`, `path`) or the environment variables `SOLR_HO
 | `config.solr.timeoutMs` | `SOLR_TIMEOUT_MS` | `30000` | How long to wait for Solr before the search or task fails |
 
 A Solr error (a bad query, Solr down or restarting, a timeout) fails only that search or task, never the Tymly process. Searches fail with `searchFail`.
+
+## <a name="admin"></a>Solr admin
+
+The `tymly_solrAdmin` role can run the full reindex and the Solr schema admin state machines: apply schema, check analysis, sync synonyms, status, and remove search fields (rollback). No other role can, unless it's granted every state machine. See [`solr/README.md`](solr/README.md#applying-to-a-solr-core).
 
 ## <a name="test"></a>Testing
 
