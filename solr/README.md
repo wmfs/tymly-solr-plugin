@@ -5,11 +5,11 @@ The parts of the Solr schema that Tymly relies on are kept here, with a script t
 | File | What it is |
 |---|---|
 | `schema/base-fields.json` | The fields every search doc fills (title, description, roles, ...). Only added to a core that doesn't have them, e.g. a new core. Never changed on an existing core. |
-| `schema/search-fields.json` | The search field types (`text_search`, `text_prefix`, `text_shingle`), the `searchText`, `searchPrefix`, `searchShingle` and `uprns` fields, and the copy fields that fill them. |
+| `schema/search-fields.json` | The search field types (`text_search`, `text_prefix`, `text_shingle`), the `searchText`, `searchPrefix`, `searchShingle` and `uprns` fields, the `text_keys` type and `searchKeys` field, and the copy fields that fill them. |
 
 What the search fields do:
 
-- **`searchText`** (title, description, additional terms, synopsis, doc id), using `text_search`:
+- **`searchText`** (title, description, synopsis), using `text_search`:
   - **Plurals:** `Northlands` matches `Northland` (English minimal stemming only, so names aren't changed).
   - **Joined-up references and words:** `ABC122024` and `REF00123` match `ABC12/2024` and `REF-00123`.
   - **Apostrophes:** `adas` matches `Ada's`.
@@ -18,6 +18,7 @@ What the search fields do:
   - **Split words as phrases:** a word that gets split up, such as `ABC12/2024` or `Upton-on-Sea`, is searched as a phrase (`autoGeneratePhraseQueries`), so it matches those words next to each other rather than any of them.
 - **`searchPrefix`** (title, description): partial words of 3 to 10 letters. `brig` matches `Brightwater`, and `ABC` matches `ABC12/2024`.
 - **`searchShingle`** (title, description): neighbouring words joined, so `oakhollow` matches `Oak Hollow`.
+- **`searchKeys`** (additional terms), using `text_keys`: codes such as UPRNs, reference numbers and postcodes, kept whole (split only at spaces, lower-cased, with punctuation trimmed from each end). A code only matches when it's typed in full, or as "starts with" through a blueprint's prefix pattern (e.g. a partial postcode), so pieces of one code never match another search. Additional terms aren't copied into `searchText`, and nor is the doc id: it's mostly a prefix and a UUID, whose pieces matched unrelated searches. An exact doc id search is still boosted.
 
 `searchPrefix` and `searchShingle` make the index bigger, so partial words are limited to 3 to 10 letters. In one test with the same 6.2 million documents, partial words of 2 to 20 letters from title and description made the index 2.7 times its size without them, against 1.7 times for 3 to 10 letters from titles only.
 - **`uprns`**: a record's UPRN plus related UPRNs, for filtering. Filled by search docs, not copy fields.
