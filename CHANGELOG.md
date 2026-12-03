@@ -1,3 +1,22 @@
+## [2.64.0](https://github.com/wmfs/tymly-solr-plugin/compare/v2.63.0...v2.64.0) (2026-12-03)
+
+### New Feature(s) :rocket:
+
+* **(pin 262) crr dd:** [sc-34387] search phase 1 ([#1176](https://github.com/wmfs/tymly-solr-plugin/issues/1176)) ([43d8cd8](https://github.com/wmfs/tymly-solr-plugin/commit/43d8cd82087c90003c894c2b6a9343c91d841f0e))
+
+### Build system dependencies :hammer:
+
+* **deps-dev:** update [@wmfs](https://github.com/wmfs) packages ([#1163](https://github.com/wmfs/tymly-solr-plugin/issues/1163)) ([94e9c34](https://github.com/wmfs/tymly-solr-plugin/commit/94e9c34044c721d9197ab6b4e295fa7be4fea1ff))
+* **deps-dev:** update dependency @wmfs/tymly to v1.328.1 ([#1162](https://github.com/wmfs/tymly-solr-plugin/issues/1162)) ([578f66e](https://github.com/wmfs/tymly-solr-plugin/commit/578f66e9ea04e39ed169728b29bd84a600700ef6))
+* **deps-dev:** update dependency @wmfs/tymly to v1.334.0 ([#1177](https://github.com/wmfs/tymly-solr-plugin/issues/1177)) ([2c9edf5](https://github.com/wmfs/tymly-solr-plugin/commit/2c9edf59744ab07ab0dc0b5942737ad8317e118e))
+* **deps-dev:** update dependency @wmfs/tymly-pg-plugin to v1.356.0 ([#1167](https://github.com/wmfs/tymly-solr-plugin/issues/1167)) ([31892b2](https://github.com/wmfs/tymly-solr-plugin/commit/31892b26e88aa4aac250b3ad8510c04c0ea449f2))
+* **deps-dev:** update dependency @wmfs/tymly-pg-plugin to v1.357.0 ([#1174](https://github.com/wmfs/tymly-solr-plugin/issues/1174)) ([6c61d5b](https://github.com/wmfs/tymly-solr-plugin/commit/6c61d5b3ced5b9c16ca8c17ad5e2ebc77e8b7dc5))
+
+### CICD Configuration Changes :construction_worker:
+
+* add tymly-ci commit check [sc-34622] ([735319b](https://github.com/wmfs/tymly-solr-plugin/commit/735319b87208578bba9d62e9ee29fde06fc932ca))
+* use wmfs/tymly-ci@1 [sc-34622] ([#1175](https://github.com/wmfs/tymly-solr-plugin/issues/1175)) ([ac82731](https://github.com/wmfs/tymly-solr-plugin/commit/ac8273183704f385694606baab545d8cabbb4246))
+
 ## [2.63.0](https://github.com/wmfs/tymly-solr-plugin/compare/v2.62.0...v2.63.0) (2026-11-16)
 
 ### Build system dependencies :hammer:
