@@ -5,13 +5,14 @@
 // values. Read-only: needs no data and changes nothing.
 //
 //   node solr/check-analysis.js --url http://localhost:8983/solr [--core tymly]
+//
+// The tymly_checkSolrAnalysis_1_0 state machine does the same from Tymly (solr/lib/schema-admin.js).
 
 const SolrAdmin = require('../lib/util/solr-admin')
 const parseArgs = require('./lib/args')
-const cases = require('./lib/analysis-cases')
-const { finalTokens } = require('./lib/analysis-tokens')
-const { loadWantedSchema } = require('./apply-schema')
-const { schemaHash, describeStamp } = require('./lib/schema-version')
+const { checkAnalysis } = require('./lib/schema-admin')
+const { describeStamp } = require('./lib/schema-version')
+const { stampOf } = require('./apply-schema')
 
 async function main () {
   const args = parseArgs(process.argv.slice(2), { core: 'tymly' })
@@ -21,27 +22,21 @@ async function main () {
   }
 
   const solr = new SolrAdmin(args.url, args.core)
-  let failures = 0
-
   console.log(`Solr core: ${solr.coreUrl}`)
-  for (const line of describeStamp(await solr.getUserProps(), schemaHash(loadWantedSchema())).lines) console.log(line)
+
+  const result = await checkAnalysis(solr)
+  for (const line of describeStamp(stampOf(result.solrVersion), result.pluginVersion).lines) console.log(line)
   console.log('')
 
-  for (const c of cases) {
-    const response = await solr.analyse(c.fieldType, { [c.side]: c.value })
-    const tokens = finalTokens(response, c.fieldType, c.side)
-    const missing = c.includes.filter(t => !tokens.includes(t))
-    const unwanted = (c.excludes || []).filter(t => tokens.includes(t))
-    const ok = missing.length === 0 && unwanted.length === 0
-    if (!ok) failures++
-
-    console.log(`${ok ? 'PASS' : 'FAIL'}  ${c.fieldType} ${c.side} "${c.value}" (${c.why})`)
-    if (missing.length) console.log(`      missing ${missing.join(', ')}; got ${tokens.join(', ')}`)
-    if (unwanted.length) console.log(`      should not have ${unwanted.join(', ')}; got ${tokens.join(', ')}`)
+  for (const r of result.results) {
+    console.log(`${r.ok ? 'PASS' : 'FAIL'}  ${r.fieldType} ${r.side} "${r.value}" (${r.why})`)
+    if (r.error) console.log(`      ${r.error}`)
+    if (r.missing && r.missing.length) console.log(`      missing ${r.missing.join(', ')}; got ${r.tokens.join(', ')}`)
+    if (r.unwanted && r.unwanted.length) console.log(`      should not have ${r.unwanted.join(', ')}; got ${r.tokens.join(', ')}`)
   }
 
-  console.log(`\n${cases.length - failures} of ${cases.length} passed`)
-  process.exit(failures ? 1 : 0)
+  console.log(`\n${result.message}`)
+  process.exit(result.failed ? 1 : 0)
 }
 
 main().catch(err => {

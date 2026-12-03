@@ -1,0 +1,8 @@
+{
+  "CheckAnalysis": {
+    "Type": "Task",
+    "Resource": "module:checkSolrAnalysis",
+    "InputPath": "$",
+    "End": true
+  }
+}

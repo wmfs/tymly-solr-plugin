@@ -1,0 +1,9 @@
+{
+  "type": "object",
+  "properties": {
+    "confirm": {
+      "type": "boolean",
+      "description": "true to remove them; otherwise only shows what would be removed (default false)"
+    }
+  }
+}

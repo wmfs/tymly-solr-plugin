@@ -1,0 +1,21 @@
+{
+  "Comment": "Check the Solr search field types behave as intended (read-only).",
+  "version": "1.0",
+  "StartAt": "CheckAnalysis",
+  "States": {
+    "CheckAnalysis": {
+      "Type": "Task",
+      "Resource": "module:checkSolrAnalysis",
+      "InputPath": "$",
+      "End": true
+    }
+  },
+  "restrictions": [
+    {
+      "roleId": "tymly_solrAdmin",
+      "allows": [
+        "*"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "type": "object",
+  "properties": {
+    "apply": {
+      "type": "boolean",
+      "description": "true to make the changes; otherwise only shows them (default false)"
+    }
+  }
+}

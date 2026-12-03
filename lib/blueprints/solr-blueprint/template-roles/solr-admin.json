@@ -1,4 +1,4 @@
 {
   "label": "Solr Admin",
-  "description": "Can launch reindex"
+  "description": "Can run a full reindex and the Solr schema admin state machines (apply schema, check analysis, sync synonyms, status, remove search fields)"
 }
