@@ -1,0 +1,10 @@
+{
+  "label": "Super Admin",
+  "description": "Can run any state machine (like an organisation-wide admin role)",
+  "grants": [
+    {
+      "stateMachineName": "*",
+      "allows": ["*"]
+    }
+  ]
+}
