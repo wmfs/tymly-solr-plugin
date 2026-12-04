@@ -16,13 +16,13 @@ const q = text => buildSolrQuery.textQuery(text, relevance, []).q
 
 describe('prefix patterns (e.g. partial postcodes)', () => {
   it('searches a partial postcode as "starts with", instead of as separate words', () => {
-    expect(q('zz75 7l')).to.eql('searchKeys:zz757l*')
-    expect(q('ZZ75 7LA')).to.eql('searchKeys:zz757la*')
+    expect(q('zz75 7l')).to.eql('(searchKeys:zz757l* OR "zz75 7l")')
+    expect(q('ZZ75 7LA')).to.eql('(searchKeys:zz757la* OR "zz75 7la")')
   })
 
   it('keeps the other words, in place, and the clause counts as one word', () => {
-    expect(q('example lane zz75 7l')).to.eql('example lane searchKeys:zz757l*')
-    expect(q('zz6 6nu northtown')).to.eql('searchKeys:zz66nu* northtown')
+    expect(q('example lane zz75 7l')).to.eql('example lane (searchKeys:zz757l* OR "zz75 7l")')
+    expect(q('zz6 6nu northtown')).to.eql('(searchKeys:zz66nu* OR "zz6 6nu") northtown')
   })
 
   it('leaves anything that isn\'t an area followed by the start of a second part', () => {
@@ -34,7 +34,11 @@ describe('prefix patterns (e.g. partial postcodes)', () => {
 
   it('escapes the value, so a pattern can never add Solr syntax', () => {
     const loose = loadRelevanceSettings({ x: { prefixPatterns: [{ pattern: 'ab\\S+', field: 'searchKeys' }] } })
-    expect(buildSolrQuery.textQuery('ab"):roles', loose, []).q).to.eql('searchKeys:ab\\"\\)\\:roles*')
+    expect(buildSolrQuery.textQuery('ab"):roles', loose, []).q).to.eql('(searchKeys:ab\\"\\)\\:roles* OR "ab\\"):roles")')
+  })
+
+  it('also searches the words as typed, so a record with them only in its text is still found', () => {
+    expect(q('Zz75 7La')).to.eql('(searchKeys:zz757la* OR "zz75 7la")')
   })
 
   it('no prefix patterns: unchanged', () => {

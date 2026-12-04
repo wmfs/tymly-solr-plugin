@@ -100,7 +100,7 @@ A boost pattern is a regular expression run against the search text. Records who
 
 `boost` is a fixed score (Solr's `^=`), not a multiplier. Every record with the value gets the same amount, however many other values its `field` holds. Without this, a record with many values (for example a property matched to several others) gets less from the same match and can drop below records that match the search less well. For scale, each matching word usually scores between 5 and 20, so a boost of 30 is worth more than a word or two.
 
-**Prefix patterns** (`prefixPatterns`, same fields as a boost pattern but no `boost`) find part of a code in the search text and search it as "starts with" in `field`, instead of as separate words. For example, a partial postcode `ZZ75 7L` becomes `searchKeys:zz757l*`, so only postcodes starting ZZ75 7L match. It counts as one word, and the value is escaped.
+**Prefix patterns** (`prefixPatterns`, same fields as a boost pattern but no `boost`) find part of a code in the search text and search it as "starts with" in `field`, instead of as separate words. For example, a partial postcode `ZZ75 7L` becomes `(searchKeys:zz757l* OR "zz75 7l")`: postcodes starting ZZ75 7L, or the words as typed, so a record that only has the postcode in its text is still found. It counts as one word, and the value is escaped.
 
 ### Facets and highlights
 
