@@ -1,3 +1,11 @@
+## [2.65.0](https://github.com/wmfs/tymly-solr-plugin/compare/v2.64.0...v2.65.0) (2026-12-10)
+
+### Build system dependencies :hammer:
+
+* **deps-dev:** update dependency cz-conventional-changelog to v6 ([#1180](https://github.com/wmfs/tymly-solr-plugin/issues/1180)) ([c27ec37](https://github.com/wmfs/tymly-solr-plugin/commit/c27ec3757dc46f4b3c5181f4a87bc4f79bf91afc))
+* **deps-dev:** update dependency semantic-release to v26 ([#1181](https://github.com/wmfs/tymly-solr-plugin/issues/1181)) ([bd88d7f](https://github.com/wmfs/tymly-solr-plugin/commit/bd88d7f8cae00a99de9848f53b79cc25a9ba9958))
+* **deps:** update dependency axios to v1.22.0 ([#1179](https://github.com/wmfs/tymly-solr-plugin/issues/1179)) ([ecc5e5a](https://github.com/wmfs/tymly-solr-plugin/commit/ecc5e5a2737bf62237fc7d7a9b9355741f5214ca))
+
 ## [2.64.0](https://github.com/wmfs/tymly-solr-plugin/compare/v2.63.0...v2.64.0) (2026-12-03)
 
 ### New Feature(s) :rocket:
