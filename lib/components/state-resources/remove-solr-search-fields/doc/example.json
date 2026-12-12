@@ -1,0 +1,8 @@
+{
+  "RemoveSearchFields": {
+    "Type": "Task",
+    "Resource": "module:removeSolrSearchFields",
+    "InputPath": "$",
+    "End": true
+  }
+}

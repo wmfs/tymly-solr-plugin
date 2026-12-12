@@ -1,0 +1,8 @@
+{
+  "GetStatus": {
+    "Type": "Task",
+    "Resource": "module:getSolrStatus",
+    "InputPath": "$",
+    "End": true
+  }
+}

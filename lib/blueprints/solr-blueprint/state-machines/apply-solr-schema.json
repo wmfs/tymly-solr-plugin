@@ -1,0 +1,21 @@
+{
+  "Comment": "Apply the Solr schema (solr/schema). A dry run unless apply is true. Run a full reindex afterwards.",
+  "version": "1.0",
+  "StartAt": "ApplySchema",
+  "States": {
+    "ApplySchema": {
+      "Type": "Task",
+      "Resource": "module:applySolrSchema",
+      "InputPath": "$",
+      "End": true
+    }
+  },
+  "restrictions": [
+    {
+      "roleId": "tymly_solrAdmin",
+      "allows": [
+        "*"
+      ]
+    }
+  ]
+}

@@ -10,6 +10,15 @@ const FULL_REINDEX = 'tymly_fullReindex_1_0'
 const SEARCH = 'tymly_search_1_0'
 const SOLR_ADMIN = 'tymly_solrAdmin'
 const SOLR_ENV_VARS = ['SOLR_HOST', 'SOLR_PORT', 'SOLR_PATH']
+// the Solr schema admin state machines are restricted the same way (sc-35074)
+const ADMIN_STATE_MACHINES = [
+  FULL_REINDEX,
+  'tymly_applySolrSchema_1_0',
+  'tymly_checkSolrAnalysis_1_0',
+  'tymly_syncSolrSynonyms_1_0',
+  'tymly_getSolrStatus_1_0',
+  'tymly_removeSolrSearchFields_1_0'
+]
 
 const blueprintDir = path.resolve(__dirname, '../lib/blueprints/solr-blueprint')
 const fullReindexDefinition = require(path.join(blueprintDir, 'state-machines/full-reindex.json'))
@@ -116,33 +125,37 @@ describe('tymly_fullReindex_1_0 access restrictions', function () {
     })
 
     describe('allowed', () => {
-      for (const { userId, reason } of allowedUsers) {
-        it(`${userId} (${reason}) can run the full reindex`, async () => {
-          const execDesc = await statebox.startExecution(
-            {},
-            FULL_REINDEX,
-            { sendResponse: 'COMPLETE', userId }
-          )
+      for (const stateMachineName of ADMIN_STATE_MACHINES) {
+        for (const { userId, reason } of allowedUsers) {
+          it(`${userId} (${reason}) can run ${stateMachineName}`, async () => {
+            const execDesc = await statebox.startExecution(
+              {},
+              stateMachineName,
+              { sendResponse: 'COMPLETE', userId }
+            )
 
-          expect(execDesc.stateMachineName).to.eql(FULL_REINDEX)
-          expect(execDesc.status).to.eql('SUCCEEDED')
-        })
+            expect(execDesc.stateMachineName).to.eql(stateMachineName)
+            expect(execDesc.status).to.eql('SUCCEEDED')
+          })
+        }
       }
     })
 
     describe('disallowed', () => {
-      for (const { userId, reason } of disallowedUsers) {
-        it(`${userId} (${reason}) gets NOAUTH`, async () => {
-          const execDesc = await statebox.startExecution(
-            {},
-            FULL_REINDEX,
-            { sendResponse: 'COMPLETE', userId }
-          )
+      for (const stateMachineName of ADMIN_STATE_MACHINES) {
+        for (const { userId, reason } of disallowedUsers) {
+          it(`${userId} (${reason}) gets NOAUTH for ${stateMachineName}`, async () => {
+            const execDesc = await statebox.startExecution(
+              {},
+              stateMachineName,
+              { sendResponse: 'COMPLETE', userId }
+            )
 
-          expect(execDesc.stateMachineName).to.eql(FULL_REINDEX)
-          expect(execDesc.status).to.eql('NOAUTH')
-          expect(execDesc.errorCode).to.eql('401')
-        })
+            expect(execDesc.stateMachineName).to.eql(stateMachineName)
+            expect(execDesc.status).to.eql('NOAUTH')
+            expect(execDesc.errorCode).to.eql('401')
+          })
+        }
       }
     })
 

@@ -1,0 +1,8 @@
+{
+  "ApplySchema": {
+    "Type": "Task",
+    "Resource": "module:applySolrSchema",
+    "InputPath": "$",
+    "End": true
+  }
+}

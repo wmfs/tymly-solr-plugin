@@ -1,0 +1,8 @@
+{
+  "SyncSynonyms": {
+    "Type": "Task",
+    "Resource": "module:syncSolrSynonyms",
+    "InputPath": "$",
+    "End": true
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "Comment": "Rollback only: remove the Solr search fields. A dry run unless confirm is true.",
+  "version": "1.0",
+  "StartAt": "RemoveSearchFields",
+  "States": {
+    "RemoveSearchFields": {
+      "Type": "Task",
+      "Resource": "module:removeSolrSearchFields",
+      "InputPath": "$",
+      "End": true
+    }
+  },
+  "restrictions": [
+    {
+      "roleId": "tymly_solrAdmin",
+      "allows": [
+        "*"
+      ]
+    }
+  ]
+}

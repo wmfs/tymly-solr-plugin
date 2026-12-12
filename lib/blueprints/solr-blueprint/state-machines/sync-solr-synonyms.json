@@ -1,0 +1,21 @@
+{
+  "Comment": "Sync the loaded blueprints' search synonyms to Solr, as on boot. No reindex needed.",
+  "version": "1.0",
+  "StartAt": "SyncSynonyms",
+  "States": {
+    "SyncSynonyms": {
+      "Type": "Task",
+      "Resource": "module:syncSolrSynonyms",
+      "InputPath": "$",
+      "End": true
+    }
+  },
+  "restrictions": [
+    {
+      "roleId": "tymly_solrAdmin",
+      "allows": [
+        "*"
+      ]
+    }
+  ]
+}
